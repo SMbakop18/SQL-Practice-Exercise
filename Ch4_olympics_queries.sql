@@ -81,41 +81,47 @@ GROUP BY Country;
 
 -- Write a query to list countries by total bronze medals, with the highest totals at the top and nulls at the bottom.
 
-SELECT country, SUM(bronze) AS total_bronze
+SELECT country, SUM(bronze) .bronze) AS total_bronze
 FROM countries
 LEFT JOIN summer_games ON countries.id = summer_games.country_id
-GROUP BY country
-ORDER BY total_bronze DESC NULLS LAST;
+LEFT JOIN winter_games ON countries.id = winter_games.country_id
+ORDER BY (summer_games.bronze + winter_games.bronze) IS NULL, total_bronze DESC;
 
 -- Adjust the query to only return the country with the most bronze medals
 
-
-SELECT country, SUM(bronze) AS total_bronze
+SELECT country,(summer_games.bronze + winter_games.bronze) AS total_bronze
 FROM countries
 LEFT JOIN summer_games ON countries.id = summer_games.country_id
-GROUP BY country
-ORDER BY total_bronze DESC NULLS LAST
+LEFT JOIN winter_games ON countries.id = winter_games.country_id
+ORDER BY (summer_games.bronze + winter_games.bronze) IS NULL, total_bronze DESC
 LIMIT 1;
 
 -- Calculate the average population in the country_stats table for countries in the winter_games. This will require 2 joins.
 
-SELECT country, AVG(pop_in_millions::NUMERIC) AS avg_pop
-FROM winter_games
-INNER JOIN countries 
-ON countries.id = winter_games.country_id
-INNER JOIN country_stats 
-ON countries.id = country_stats.country_id 
-GROUP BY country
-ORDER BY avg_pop DESC;
+SELECT country, AVG(pop_in_millions) AS avg_population
+FROM country_stats
+INNER JOIN countries ON countries.id = country_stats.country_id
+WHERE country_id IN (SELECT DISTINCT winter_games.country_id
+FROM winter_games) 
+GROUP BY country;
 
 -- Identify countries where the population decreased from 2000 to 2006.
 
-SELECT country, a.year, a.pop_in_millions, b.year, b.pop_in_millions 
-FROM country_stats AS a
-INNER JOIN country_stats AS b
+SELECT country, cs_2000.pop_in_millions AS population_2000, cs_2004.pop_in_millions AS population_2004
+FROM country_stats AS cs_2000
+INNER JOIN country_stats AS cs_2004
 USING (country_id)
 INNER JOIN countries 
-ON countries.id = a.country_id
-WHERE a.year = '2000-01-01' AND b.year = '2006-01-01'
-AND a.pop_in_millions::NUMERIC > b.pop_in_millions::NUMERIC;
+ON countries.id = cs_2000.country_id
+WHERE cs_2000.year ILIKE '2000%'
+AND cs_2004.year ILIKE '2006%'
+AND cs_2004.pop_in_millions < cs_2000.pop_in_millions;
 
+
+SELECT *
+FROM winter_games 
+ORDER BY YEAR DESC;
+
+SELECT *
+FROM country_stats
+ORDER BY YEAR DESC;
