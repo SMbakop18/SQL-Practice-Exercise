@@ -107,15 +107,14 @@ GROUP BY country;
 
 -- Identify countries where the population decreased from 2000 to 2006.
 
-SELECT country, cs_2000.pop_in_millions AS population_2000, cs_2004.pop_in_millions AS population_2004
-FROM country_stats AS cs_2000
-INNER JOIN country_stats AS cs_2004
-USING (country_id)
-INNER JOIN countries 
-ON countries.id = cs_2000.country_id
-WHERE cs_2000.year ILIKE '2000%'
-AND cs_2004.year ILIKE '2006%'
-AND cs_2004.pop_in_millions < cs_2000.pop_in_millions;
+SELECT country, a.year, a.pop_in_millions, b.year, b.pop_in_millions
+FROM country_stats AS a
+INNER JOIN country_stats AS b
+ON a.country_id = b.country_id
+INNER JOIN countries
+ON a.country_id = countries.id
+WHERE a.year = '2000-01-01' AND b.year = '2006-01-01'
+AND a.pop_in_millions::NUMERIC > b.pop_in_millions::NUMERIC;
 
 
 SELECT *
