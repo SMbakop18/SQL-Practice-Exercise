@@ -3,7 +3,7 @@
 WITH top_gold_winter AS 
 (SELECT country, COUNT(gold) AS num_gold_wins
 FROM winter_games
-LEFT JOIN countries
+INNER JOIN countries
 ON winter_games.country_id = countries.id
 GROUP BY country
 ORDER BY num_gold_wins DESC 
@@ -28,7 +28,7 @@ WHERE num_gold_wins::numeric >= 5;
 WITH tall_athletes AS 
 (SELECT *
 FROM athletes
-WHERE height::numeric > (SELECT AVG(height) AS avg_height FROM athletes))
+WHERE height::NUMERIC > (SELECT AVG(height) AS avg_height FROM athletes))
 
 -- Query the CTE to return only female athletes over age 30 who meet the criteria.
 
@@ -59,5 +59,16 @@ SELECT *
 FROM tall_athletes
 WHERE tall_athletes.gender = 'F' AND tall_athletes.age::numeric > 30
 )
-SELECT AVG (weight) AS avg_weight
+SELECT ROUND( AVG (weight),2) AS avg_weight
+FROM tall_over30_female_athletes;
+
+		-- OR 
+
+WITH tall_over30_female_athletes AS (
+SELECT *
+FROM athletes
+WHERE height > (SELECT AVG(height) FROM athletes) AND gender = 'F' AND age >30
+)
+
+SELECT ROUND( AVG (weight),2) AS avg_weight
 FROM tall_over30_female_athletes;
